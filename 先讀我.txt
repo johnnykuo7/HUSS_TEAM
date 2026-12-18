@@ -35,3 +35,54 @@ Reference Editor 怎麼用
 CSV 打不開？
 右鍵分鏡分工.csv → 開啟檔案 → Excel。中文亂碼時，在 Excel 點資料 → 從文字/CSV，
 選 UTF-8 和逗號。想一起填，請一個人上傳到 Google 試算表，再分享同一份編輯連結。
+
+
+HUSS_TEAM/
+│
+├── scenes/                    Maya 工作區
+│   ├── Characters/
+│   ├── Environment/
+│   ├── Lighting/
+│   │   └── Day.ma             新版共用燈光
+│   ├── Shots/
+│   └── Template.ma
+│
+├── Blender/                   🆕 Blender 工作區
+│   ├── Shots/
+│   └── StartShot.py           自動匯入腳本
+│
+├── Exchange/                  🆕 軟體交換區
+│   ├── FBX/
+│   │   ├── Player_A.fbx
+│   │   ├── Court.fbx
+│   │   └── Ball.fbx
+│   ├── Alembic/
+│   └── Camera/
+│
+├── sourceimages/              共用貼圖
+├── storyboard/                分鏡分工
+├── scripts/                   Maya 控制器
+├── images/                    算圖輸出
+├── movies/                    動畫預覽
+├── README.md                  🆕 團隊操作說明
+└── workspace.mel
+
+Blender 怎麼操作 Huss？
+角色已經有 15 根骨骼的 Rig，所以可以直接開始做肢體動畫。
+
+我另外寫了一個 StartShot.py，不用每次手動組裝場景。
+Blender 同學的操作步驟
+1. 從 GitHub Clone 專案。
+2. 開啟 Blender，建立空白場景。
+3. 切換到 Scripting。
+4. 在 Text Editor 點 Open。
+5. 選擇 Blender/StartShot.py。
+6. 按下 Run Script。
+腳本會自動：
+- 匯入 Huss 角色、籃球和球場。
+- 設定角色與籃球初始位置。
+- 尋找共用貼圖。
+- 設定 24 FPS。
+- 設定 1001–1120 幀。
+- 選取角色骨架並進入 Pose Mode。
+之後就能操作骨骼做動畫。
