@@ -2,12 +2,20 @@
 from pathlib import Path
 import bpy
 
-root = Path(bpy.path.abspath(__file__)).resolve().parents[1]
+from tempfile import TemporaryDirectory
+from shutil import copyfile
+
+editor = bpy.context.space_data
+text = getattr(editor, "text", None)
+path = text.filepath if text else __file__
+if not path:
+    raise RuntimeError("Open Blender/StartShot.py from disk in the Text Editor.")
+root = Path(bpy.path.abspath(path)).resolve().parent.parent
 scene = bpy.context.scene
 if len(scene.objects):
     raise RuntimeError("Use a new empty scene. Existing objects will not be removed.")
 folder = root / "Exchange" / "FBX"
-items = {"Player_A": (2.4, 0, 0), "Ball": (1.71, -0.34, 0.13), "Court": (0, 0, 0)}
+items = {"Player_A": (2.4, 0, 0), "Ball": (1.71, -0.34, 0.003), "Court": (0, 0, 0)}
 for name in items:
     if not (folder / (name + ".fbx")).is_file():
         raise FileNotFoundError(folder / (name + ".fbx"))
@@ -19,7 +27,21 @@ scene.unit_settings.scale_length = 1
 scene.frame_set(1001)
 for name, offset in items.items():
     before = set(scene.objects)
-    bpy.ops.import_scene.fbx(filepath=str(folder / (name + ".fbx")), use_anim=False)
+    source = folder / (name + ".fbx")
+    if name == "Court":
+        # FBX resolves these three images beside Court.fbx during import.
+        with TemporaryDirectory() as temp:
+            local = Path(temp) / source.name
+            copyfile(source, local)
+            for filename in ("Lot11.jpg", "Patina.jpg", "HussTriple.jpg"):
+                copyfile(root / "sourceimages" / filename, local.parent / filename)
+            bpy.ops.import_scene.fbx(filepath=str(local), use_anim=False)
+            for image in bpy.data.images:
+                if image.filepath and Path(image.filepath).parent == local.parent:
+                    image.filepath = str(root / "sourceimages" / Path(image.filepath).name)
+                    image.reload()
+    else:
+        bpy.ops.import_scene.fbx(filepath=str(source), use_anim=False)
     added = set(scene.objects) - before
     group = bpy.data.collections.new("HUSS_" + name)
     scene.collection.children.link(group)
@@ -32,13 +54,18 @@ for name, offset in items.items():
                 obj.location[i] += value
     if name == "Player_A":
         rig = next(o for o in added if o.type == "ARMATURE")
-for img in bpy.data.images:
-    if img.source == "FILE" and img.filepath:
-        target = root / "sourceimages" / Path(img.filepath.replace(chr(92), "/")).name
-        if target.is_file():
-            img.filepath = str(target)
-            img.reload()
+rig.show_in_front = True
 bpy.ops.object.select_all(action="DESELECT")
 rig.select_set(True)
 bpy.context.view_layer.objects.active = rig
 bpy.ops.object.mode_set(mode="POSE")
+# Start inside the court, looking toward the player.
+from mathutils import Euler
+for screen in bpy.data.screens:
+    for area in screen.areas:
+        if area.type == "VIEW_3D":
+            view = area.spaces.active.region_3d
+            view.view_location = (2.4, 0, 1.12)
+            view.view_distance = 4.6
+            view.view_rotation = Euler((1.45, 0, 0)).to_quaternion()
+            view.view_perspective = "PERSP"

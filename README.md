@@ -3,6 +3,8 @@
 開工前先 Pull，在 storyboard/分鏡分工.csv 認領鏡號。一鏡一人，24 fps，1001 起，依分鏡調整結束幀。以下以 SH010 為例。每次交接請附幀範圍與預覽連結。
 
 ## Blender 動畫
+
+最快開工方式：用 Blender 5.3.1 開啟 Blender/HussStart.blend，立即另存為 Blender/Shots/SH010.blend（換成自己認領的鏡號），跳到第 2 步。不要覆蓋範本。範本已內嵌三張貼圖，更新共用貼圖後可用第 1 步重建新場景。
 1. 在新建的空場景中，用 Scripting → Text Editor → Open 開啟 Blender/StartShot.py，按 Run Script 一次。腳本會載入 Exchange/FBX 三個檔案並選取骨架。若版本不支援，手動用 File → Import → FBX，比例 1，預設軸向。角色整組沿 X 移 2.4 公尺，球心設在 (1.71, -0.34, 0.13) 公尺，球場不移動。勿重複套用位移。
 2. 選 Player_A 的 Armature，進 Pose Mode。選 Rig_ 骨骼按 R 旋轉，按 I 插入關鍵幀。籃球用 Object Mode 獨立打幀。這份 FBX 沒有 Maya 的 IK 或表情滑桿。
 3. 另存 Blender/Shots/SH010.blend。貼圖若缺失，用 File → External Data → Find Missing Files 指向 sourceimages，再選 Make All Paths Relative 並儲存。
