@@ -1,0 +1,37 @@
+﻿HUSS HUSS HUSS  ｜  三人分鏡小抄
+
+第一次開 Maya
+1. 把整包 ZIP 解壓縮到電腦。
+2. 在 Maya 點 File → Set Project，選 HUSS_TEAM，按 Set。
+   選裡面看得到 workspace.mel 的那一層。三個人各自在自己的電腦做一次。
+3. 點 File → Open Scene，開 scenes\Template.ma。按 6 顯示貼圖。
+
+怎麼分工
+1. 用 Excel 開 storyboard\分鏡分工.csv。一列一鏡，三人自己填負責人。
+   SH010 是第 1 鏡，SH020 是第 2 鏡。中間想加一鏡可用 SH015。
+   先留 30 格，多的可以不填。建議三人共用同一份線上表格。
+2. 每開始一鏡，開 Template.ma，馬上按 Ctrl + Shift + S 另存新檔。
+   例如你認領 SH040，就存成 scenes\Shots\SH040_v001.ma。
+3. 繼續做同一鏡，直接開自己上次存的檔案。想保留舊版就另存 v002。
+   換人接手只要改表格的負責人。不要覆蓋 Template.ma 或同時改同一鏡。
+4. 交接時更新表格，寫清楚球在哪、誰接球。預覽影片放 movies。
+
+怎麼動角色
+把 scripts\HussPanel.py 拖進 Maya 畫面。點部位後按 W 移動、E 旋轉。
+面板目前控制角色 A。每鏡預設 24 fps，1001～1120 共 5 秒，長度可自己改。
+
+Reference Editor 怎麼用
+點 File → Reference Editor，會看到三列共用檔案。
+  StreetRN   Court.ma       球場
+  LightRN    Day.ma         燈光
+  PlayRN     Player_A.ma    角色 A 和籃球
+• 覺得卡？取消勾選 StreetRN 暫時卸載球場。要拍攝前再勾回來。
+• 組員給了新版？先備份舊檔，換好同名檔後選那一列，點 Reference → Reload Reference。
+• 要加新角色？File → Create Reference 選對方的角色檔，命名空間用 PlayerB 或 PlayerC。
+• 跳出 Reference file not found？按 Skip，重新做上面的 Set Project，再勾回三列。
+  若還找不到，按 Browse，從 HUSS_TEAM\scenes 找 Environment\Court.ma、
+  Lighting\Day.ma 或 Characters\Player_A.ma。不要用 Remove Reference。
+
+CSV 打不開？
+右鍵分鏡分工.csv → 開啟檔案 → Excel。中文亂碼時，在 Excel 點資料 → 從文字/CSV，
+選 UTF-8 和逗號。想一起填，請一個人上傳到 Google 試算表，再分享同一份編輯連結。

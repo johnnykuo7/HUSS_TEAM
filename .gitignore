@@ -1,0 +1,11 @@
+/images/
+/movies/
+/autosave/
+/tmp/
+.mayaSwatches/
+__pycache__/
+*.pyc
+*.ma~
+*.mb~
+Thumbs.db
+.DS_Store

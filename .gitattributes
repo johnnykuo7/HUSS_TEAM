@@ -1,0 +1,8 @@
+*.ma binary
+*.mb binary
+*.tx binary
+*.jpg binary
+*.mel -text
+*.py -text
+*.csv -text
+*.txt -text
