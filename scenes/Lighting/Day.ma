@@ -3,7 +3,7 @@
 //Last modified: Thu, Dec 17, 2026 05:44:23 PM
 //Codeset: 950
 requires maya "2027ff03";
-requires "mtoa" "5.6.4";
+requires -nodeType "aiSkyDomeLight" "mtoa" "5.6.4";
 requires "stereoCamera" "10.0";
 currentUnit -l centimeter -a degree -t film;
 fileInfo "application" "maya";
@@ -24,14 +24,11 @@ createNode directionalLight -n "SunShape" -p "Sun";
 	setAttr ".dms" yes;
 	setAttr ".dr" 4096;
 	setAttr ".ai_exposure" -0.75757575035095215;
-createNode transform -n "Sky";
-	rename -uid "D157B935-4343-7C41-9A26-E398E347845F";
-createNode ambientLight -n "SkyShape" -p "Sky";
-	rename -uid "70CD0287-48E2-2B6E-3F6F-4080FA448CA1";
-	setAttr -k off ".v";
-	setAttr ".cl" -type "float3" 0.040000021 0.91838396 1 ;
-	setAttr ".in" 0.51792830228805542;
-	setAttr ".as" 0.20703125;
+createNode transform -n "HussSkyFill";
+createNode aiSkyDomeLight -n "HussSkyFillShape" -p "HussSkyFill";
+    setAttr ".color" -type "float3" 0.66 0.84 1;
+    setAttr ".intensity" 4.847;
+    setAttr ".camera" 1;
 select -ne :time1;
 	setAttr ".o" 1;
 	setAttr ".unw" 1;
@@ -88,9 +85,9 @@ select -ne :hardwareRenderGlobals;
 	setAttr ".btrs" 512;
 select -ne :ikSystem;
 connectAttr "SunShape.ltd" ":lightList1.l" -na;
-connectAttr "SkyShape.ltd" ":lightList1.l" -na;
+connectAttr "HussSkyFillShape.ltd" ":lightList1.l" -na;
 connectAttr "Sun.iog" ":defaultLightSet.dsm" -na;
-connectAttr "Sky.iog" ":defaultLightSet.dsm" -na;
+connectAttr "HussSkyFill.iog" ":defaultLightSet.dsm" -na;
 dataStructure -fmt "raw" -as "name=externalContentTable:string=node:string=key:string=upath:uint32=upathcrc:string=rpath:string=roles";
 applyMetadata -fmt "raw" -v "channel\nname externalContentTable\nstream\nname v1.0\nindexType numeric\nstructure externalContentTable\n0\n\"|Sun|SunShape\" \"dmapName\" \"depthmap\" 2097411553 \"\" \"sourceImages\"\nendStream\nendChannel\nendAssociations\n" 
 		-scn;

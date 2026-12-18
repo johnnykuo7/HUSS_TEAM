@@ -6,3 +6,7 @@
 *.py -text
 *.csv -text
 *.txt -text
+
+*.blend binary
+*.abc binary
+*.fbx binary

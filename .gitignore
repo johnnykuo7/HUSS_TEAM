@@ -9,3 +9,8 @@ __pycache__/
 *.mb~
 Thumbs.db
 .DS_Store
+
+*.blend[0-9]*
+*.blend@
+/Blender/**/blendcache_*/
+/Blender/**/renders/
