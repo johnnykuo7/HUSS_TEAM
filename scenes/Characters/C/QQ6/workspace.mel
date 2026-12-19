@@ -1,0 +1,3 @@
+workspace -fr "scene" "scenes";
+workspace -fr "sourceImages" "sourceimages";
+workspace -fr "images" "images";
