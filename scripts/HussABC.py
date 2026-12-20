@@ -7,6 +7,33 @@ from functools import partial
 parts={'全身':'Global','頭部':'Head','表情':'Face','右手':'R_Hand_IK','胸口':'Chest','左手':'L_Hand_IK','右肘':'R_Elbow_PV','骨盆':'Hip','左肘':'L_Elbow_PV','右膝':'R_Knee_PV','籃球':'Ball','左膝':'L_Knee_PV','右腳':'R_Shoe_IK','古巴鍊':'Chain','左腳':'L_Shoe_IK'}
 attrs='LookSide LookUp BlinkRight BlinkLeft BrowRight BrowLeft TiltRight TiltLeft Jaw Width Smirk'.split()
 presets={'原始':[], '生氣':[0,0,.2,.2,-.6,-.6,-.45,.45,.3,-.2,0],'囂張':[.4,0,.55,.22,1,-.4,0,0,0,.45,.8],'驚訝':[0,.2,0,0,1,1,.5,-.5,1,-.55,-.45],'閉眼':[0,0,1,1],'開心':[0,0,.32,.32,.5,.5,.6,-.6,.38,.6,-.35]}
+def setup_places():
+ roots={'A':'A:HUSS_Palm','B':'B_Stage','C':'C_Stage'}
+ names=['ABC_Place']+[k+'_Place' for k in roots]
+ if any(c.objExists(n) for n in names):
+  raise RuntimeError('站位群組已存在，未重複建立')
+ for k,n in roots.items():
+  if not c.objExists('|'+n) or not c.objExists(k+':'+('CTRL_Root' if k=='C' else 'Global_CTRL')):
+   raise RuntimeError('請確認角色階層 '+n)
+ points={}
+ for k in roots:
+  x,y,z=c.xform(k+':'+('CTRL_Root' if k=='C' else 'Global_CTRL'),q=True,ws=True,rp=True)
+  points[k]=(x,0,z)
+ def place(name,pivot):
+  g=c.group(empty=True,world=True,name=name)
+  c.xform(g,ws=True,pivots=pivot)
+  for a in ('sx','sy','sz','v'):c.setAttr(g+'.'+a,lock=True,keyable=False)
+  return g
+ c.undoInfo(openChunk=True,chunkName='HUSS placement')
+ try:
+  master=place('ABC_Place',[sum(v)/3 for v in zip(*points.values())])
+  for k,n in roots.items():
+   g=place(k+'_Place',points[k])
+   c.parent(g,master,relative=True)
+   c.parent(n,g,relative=True)
+  c.select(master,r=True)
+ finally:c.undoInfo(closeChunk=True)
+
 class Panel(W.QDialog):
  def __init__(self,parent):
   super().__init__(parent)
@@ -89,7 +116,11 @@ class Panel(W.QDialog):
   for i in range(0,len(items),3):
    row(p,[(label,partial(self.pick,self.ns+n),'hot' if j==1 else '') for j,(label,n) in enumerate(items[i:i+3])])
   row(p,[('顯示骨架',partial(self.bones,True)),('隱藏骨架',partial(self.bones,False))])
-  row(p,[('重置身體姿勢',self.reset),('選取全部',lambda:c.select(self.controls,r=True))]);p.addStretch()
+  row(p,[('重置身體姿勢',self.reset),('選取全部',lambda:c.select(self.controls,r=True))])
+  row(p,[('選取已打幀控制器',self.select_keyed,'hot')])
+  if self.ns==k+':' and c.objExists('ABC_Place'):
+   row(p,[('個人站位',partial(self.pick,k+'_Place')),('三人站位',partial(self.pick,'ABC_Place'))])
+  p.addStretch()
   f=page('表情')
   for i in (0,3):row(f,[(n,partial(self.pose,v)) for n,v in list(poses.items())[i:i+3]])
   def slider(l,label,obj,at):
@@ -170,6 +201,13 @@ class Panel(W.QDialog):
     plug=n+'.'+at
     if c.getAttr(plug,se=True) and c.getAttr(plug,k=True):c.setAttr(plug,0)
   return '身體已重置，保留全身位置及表情'
+ def select_keyed(self):
+  # Time-based keys only. Ignore driven keys and controller shapes.
+  keyed=[n for n in self.controls if c.objExists(n) and
+         c.keyframe(n,q=True,time=(':',),keyframeCount=True,shape=False)]
+  if not keyed:return self.kind+' 角色尚無關鍵幀，保留原選取'
+  c.select(keyed,replace=True)
+  return '%s 角色已選取 %d 個已打幀控制器'%(self.kind,len(keyed))
  def key(self,mode):
   nodes=self.controls
   if mode=='selection':nodes=[n for n in nodes if n in c.ls(sl=True)]
