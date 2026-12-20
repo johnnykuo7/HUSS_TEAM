@@ -63,6 +63,7 @@ class Panel(W.QDialog):
   self.info=W.QLabel();lay.addWidget(self.info)
   self.row(lay,[('選取打幀',partial(self.key,'selection')),('全角色打幀',partial(self.key,'all'),'key')])
   self.combo.currentIndexChanged.connect(self.build)
+  self.tabs.currentChanged.connect(self.tab_changed)
   self.reload()
   self.timer=Q.QTimer(self);self.timer.timeout.connect(self.sync);self.timer.start(400)
   self.resize(416,700)
@@ -83,10 +84,13 @@ class Panel(W.QDialog):
    b=W.QPushButton(name);b.setAutoDefault(False);b.setObjectName(style[0] if style else '')
    b.clicked.connect(lambda checked=False,f=fn:self.run(f));r.addWidget(b,1)
  def build(self,*_):
+  keep_face=self.tabs.currentIndex()==1
+  self.tabs.blockSignals(True)
   self.end()
   while self.tabs.count():
    w=self.tabs.widget(0);self.tabs.removeTab(0);w.deleteLater()
   self.sl=[];self.modes=[];self.controls=[]
+  self.tabs.blockSignals(False)
   if not self.combo.count():self.info.setText('請載入 HUSS 角色，再按重讀');return
   self.kind,self.ns=self.combo.currentData()
   k=self.kind
@@ -122,6 +126,12 @@ class Panel(W.QDialog):
    row(p,[('個人站位',partial(self.pick,k+'_Place')),('三人站位',partial(self.pick,'ABC_Place'))])
   p.addStretch()
   f=page('表情')
+  self.faceTimes=[]
+  self.frames=W.QComboBox()
+  self.frames.setMaxVisibleItems(14)
+  self.frames.activated.connect(self.jump_face)
+  f.addWidget(self.frames)
+  row(f,[('上一鍵',partial(self.step_face,-1)),('顯示表情鍵',self.show_face,'hot'),('下一鍵',partial(self.step_face,1))])
   for i in (0,3):row(f,[(n,partial(self.pose,v)) for n,v in list(poses.items())[i:i+3]])
   def slider(l,label,obj,at):
    r=W.QHBoxLayout();l.addLayout(r)
@@ -152,7 +162,38 @@ class Panel(W.QDialog):
   box=W.QListWidget();detail.addWidget(box)
   for n in self.controls:box.addItem(n[len(self.ns):])
   box.itemClicked.connect(lambda item:self.run(partial(self.pick,self.ns+item.text())))
+  if keep_face:self.tabs.setCurrentIndex(1)
   self.sync()
+ def tab_changed(self,index):
+  if index==1 and self.controls:self.run(self.show_face)
+ def refresh_face(self):
+  plugs=[self.face+'.'+at for at in self.attrs]
+  times=sorted(set(c.keyframe(plugs,q=True,tc=True,time=(':',)) or []))
+  now=c.currentTime(q=True)
+  if times!=self.faceTimes or not self.frames.count():
+   self.faceTimes=times
+   self.frames.clear()
+   self.frames.addItem('表情關鍵幀   /   共 %d 幀'%len(times))
+   self.frames.addItems(['表情鍵   /   第 %g 幀'%t for t in times])
+  if not self.frames.view().isVisible():
+   self.frames.setCurrentIndex(times.index(now)+1 if now in times else 0)
+ def show_face(self):
+  c.select(self.face,r=True)
+  self.refresh_face()
+  return '%s 表情   /   %d 個關鍵幀'%(self.kind,len(self.faceTimes))
+ def jump_face(self,index):
+  if 0<index<=len(self.faceTimes):
+   c.select(self.face,r=True)
+   c.currentTime(self.faceTimes[index-1])
+   self.sync()
+ def step_face(self,direction):
+  self.show_face()
+  if not self.faceTimes:return '目前角色尚無表情鍵'
+  now=c.currentTime(q=True)
+  times=self.faceTimes[::direction]
+  t=next((v for v in times if (v-now)*direction>0),times[0])
+  c.currentTime(t)
+  return '表情鍵   /   第 %g 幀'%t
  def begin(self):
   c.undoInfo(openChunk=True,chunkName='Huss');self.busy=True
  def end(self):
@@ -177,6 +218,7 @@ class Panel(W.QDialog):
  def sync(self):
   if self.busy or not self.controls or c.play(q=True,state=True):return
   try:
+   if self.tabs.currentIndex()==1:self.refresh_face()
    for s,v,plug in self.sl:
     x=c.getAttr(plug);s.blockSignals(True);s.setValue(round(x*100));s.blockSignals(False);v.setText('%.2f'%x)
    if self.kind=='A':self.ball.setText('籃球跟隨   /   '+['球場','左手','右手'][c.getAttr(self.ns+'Ball_CTRL.Follow')])
@@ -211,7 +253,9 @@ class Panel(W.QDialog):
  def key(self,mode):
   nodes=self.controls
   if mode=='selection':nodes=[n for n in nodes if n in c.ls(sl=True)]
-  if mode=='face':nodes=[self.face+'.'+at for at in self.attrs]
+  if mode=='face':
+   c.select(self.face,r=True)
+   nodes=[self.face+'.'+at for at in self.attrs]
   if not nodes:return '請先選取目前角色的控制器'
   count=c.setKeyframe(nodes,hierarchy='none',shape=False)
   return '第 %g 幀   /   %d 個鍵'%(c.currentTime(q=True),count)
